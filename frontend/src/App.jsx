@@ -45,7 +45,7 @@ function App() {
           <Route
             path="/agent"
             element={
-              <ProtectedRoute role="agent">
+              <ProtectedRoute roles={['agent', 'admin']}>
                 <Suspense fallback={<AgentFallback />}>
                   <AgentPanel />
                 </Suspense>

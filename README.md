@@ -61,7 +61,7 @@ The database `swiftparcel` and the collections `customers`, `hubs` and `parcels`
 cd backend
 cp .env.example .env        # then set your own JWT_SECRET (and MONGO_URI if using Atlas)
 npm install
-npm run seed                # 4 hubs (Surat is non-operational) + agent account
+npm run seed                # 4 hubs (Surat is non-operational) + agent and admin accounts
 npm start                   # same as: node server.js  ->  http://localhost:4000
 ```
 
@@ -84,9 +84,12 @@ npm run build && npm run preview   # http://localhost:4173
 | Role | Email | Password |
 |---|---|---|
 | Agent | agent@swiftparcel.in | agent123 (created by `npm run seed`) |
+| Admin | admin@swiftparcel.in | admin123 (created by `npm run seed`) |
 | Customer | register from the "Create account" tab | – |
 
-The register endpoint always creates a `customer`. Agent accounts are only created directly in MongoDB (seed script).
+The register endpoint always creates a `customer`. Agent and admin accounts are only created directly in MongoDB
+(seed script). `admin` has the same access as `agent` (agent routes use `authorize('agent', 'admin')`).
+The seed script upserts by name/email, so running it again never changes hub `_id`s that parcels refer to.
 
 ---
 

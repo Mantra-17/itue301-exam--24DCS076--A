@@ -1,5 +1,6 @@
 // Run with: npm run seed
-// Adds sample hubs and one delivery agent. Safe to run again: it clears hubs and the seeded agent first.
+// Adds sample hubs plus one agent and one admin account.
+// Safe to run again: records are matched by name/email and updated, so hub _ids (used by parcels) never change.
 require('dotenv').config({ quiet: true });
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
@@ -13,25 +14,30 @@ const hubs = [
   { name: 'Surat Hub', city: 'Surat', pincode: '395003', isOperational: false },
 ];
 
-const AGENT_EMAIL = 'agent@swiftparcel.in';
+// The register API always creates customers, so staff accounts are created here directly
+const staff = [
+  { name: 'Ravi Agent', email: 'agent@swiftparcel.in', phone: '9876543210', password: 'agent123', role: 'agent' },
+  { name: 'Priya Admin', email: 'admin@swiftparcel.in', phone: '9876500000', password: 'admin123', role: 'admin' },
+];
 
 async function seed() {
   await mongoose.connect(process.env.MONGO_URI);
 
-  await Hub.deleteMany({});
-  await Hub.insertMany(hubs);
-  console.log(`Inserted ${hubs.length} hubs`);
+  // upsert: update the hub if it exists, insert it if it does not
+  for (const hub of hubs) {
+    await Hub.findOneAndUpdate({ name: hub.name }, hub, { upsert: true, runValidators: true });
+  }
+  console.log(`Seeded ${hubs.length} hubs (Surat Hub is not operational)`);
 
-  // The register API always creates customers, so the agent account is created here directly
-  await Customer.deleteOne({ email: AGENT_EMAIL });
-  await Customer.create({
-    name: 'Ravi Agent',
-    email: AGENT_EMAIL,
-    phone: '9876543210',
-    password: await bcrypt.hash('agent123', 10),
-    role: 'agent',
-  });
-  console.log(`Created agent: ${AGENT_EMAIL} / agent123`);
+  for (const user of staff) {
+    const hashed = await bcrypt.hash(user.password, 10);
+    await Customer.findOneAndUpdate(
+      { email: user.email },
+      { ...user, password: hashed },
+      { upsert: true, runValidators: true }
+    );
+    console.log(`Seeded ${user.role}: ${user.email} / ${user.password}`);
+  }
 
   await mongoose.disconnect();
 }
