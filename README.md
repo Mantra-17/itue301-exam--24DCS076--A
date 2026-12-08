@@ -150,7 +150,21 @@ feature added to the agent panel. In DevTools → Network (Slow 3G) the `AgentPa
 
 ### (b) GET /api/v1/hubs response times
 
-CACHE_TABLE
+Local MongoDB, backend on `localhost:4000`. To force a MISS the cache was cleared with `PATCH /hubs/:id` before the request.
+
+| # | X-Cache | Response time |
+|---|---|---|
+| 1 | MISS | 2.75 ms |
+| 2 | MISS | 1.28 ms |
+| 3 | MISS | 1.37 ms |
+| | **MISS average** | **1.80 ms** |
+| 1 | HIT | 0.79 ms |
+| 2 | HIT | 0.68 ms |
+| 3 | HIT | 0.70 ms |
+| | **HIT average** | **0.72 ms** |
+
+A HIT is about 2.5× faster because it is answered straight from process memory, skipping the MongoDB round trip
+and document conversion; the gap would be much larger with a remote database (e.g. Atlas) or under peak load.
 
 ### (c) Event-driven notification
 
@@ -158,7 +172,13 @@ CACHE_TABLE
 `listeners/notificationListener.js` waits 2 seconds (simulated SMS) inside a `try/catch`, so the request never waits
 for it and a failure is only logged.
 
-LOG_SAMPLE
+Console output (the POST is logged with its 201 status and 3.50 ms response time, 2 seconds before `[NOTIFY] done`):
+
+```
+[NOTIFY] start 2026-12-08T08:31:53.429Z -> demo@test.com | SP187134273075 to Surat
+2026-12-08T08:31:53.429Z  POST /api/v1/parcels 201 3.50 ms
+[NOTIFY] done  2026-12-08T08:31:55.431Z -> demo@test.com | SP187134273075
+```
 
 ### (d) Scaling analysis (3 instances behind a load balancer)
 
