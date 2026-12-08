@@ -44,26 +44,31 @@ a {
   padding-bottom: 64px;
 }
 
-/* ---------- Navbar ---------- */
+/* ---------- Navbar (floating rounded bar) ---------- */
 .navbar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
   position: sticky;
   top: 0;
   z-index: 10;
+  padding-top: 14px;
+  background: var(--bg);
 }
 
 .navbar-inner {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 24px;
   height: 64px;
+  padding: 0 10px 0 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 4px 18px rgba(60, 40, 20, 0.06);
 }
 
 .brand {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.8px;
 }
 
 .brand-dot {
@@ -72,12 +77,13 @@ a {
 
 .nav-links {
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  margin: 0 auto;
 }
 
 .nav-links a {
-  padding: 8px 14px;
-  border-radius: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
   color: var(--muted);
   font-weight: 500;
 }
@@ -87,24 +93,52 @@ a {
 }
 
 .nav-links a.active {
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--text);
+  background: var(--bg);
 }
 
-.nav-user {
+.nav-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
+}
+
+.nav-links + .nav-actions {
+  margin-left: 0;
+}
+
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 4px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-weight: 700;
 }
 
 .nav-name {
-  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 .nav-name small {
   color: var(--muted);
-  font-weight: 400;
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: capitalize;
 }
 
 /* ---------- Buttons & form controls ---------- */
@@ -142,9 +176,38 @@ a {
   background: var(--accent-soft);
 }
 
+.btn-dark {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.btn-dark:hover {
+  background: #000;
+}
+
+.btn-ghost {
+  background: var(--bg);
+  border-color: var(--bg);
+  color: var(--text);
+}
+
+.btn-ghost:hover {
+  background: var(--border);
+}
+
+.btn-arrow {
+  color: var(--accent);
+  font-size: 1.1em;
+}
+
 .btn-sm {
   padding: 6px 14px;
   font-size: 13px;
+}
+
+.navbar .btn-sm {
+  padding: 11px 20px;
+  font-size: 14px;
 }
 
 .btn-block {
@@ -259,18 +322,18 @@ a {
 /* ---------- Login ---------- */
 .login-layout {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 56px;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 40px;
   align-items: center;
-  min-height: calc(100vh - 64px);
-  padding-top: 40px;
+  min-height: calc(100vh - 78px);
+  padding-top: 32px;
   padding-bottom: 40px;
 }
 
 .hero h1 {
-  font-size: 54px;
-  line-height: 1.05;
-  letter-spacing: -1.8px;
+  font-size: 58px;
+  line-height: 1.02;
+  letter-spacing: -2px;
   margin-bottom: 18px;
 }
 
@@ -282,18 +345,39 @@ a {
   color: var(--muted);
   font-size: 17px;
   max-width: 440px;
-  margin-bottom: 32px;
+  margin-bottom: 28px;
+}
+
+.hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero-illustration {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 
 .hero-stats {
   display: flex;
-  gap: 36px;
-  margin-bottom: 36px;
+  justify-content: center;
+}
+
+.hero-stats div {
+  padding: 0 28px;
+  border-left: 1px solid var(--border);
+}
+
+.hero-stats div:first-child {
+  border-left: none;
 }
 
 .hero-stats strong {
   display: block;
-  font-size: 22px;
+  font-size: 24px;
+  letter-spacing: -0.5px;
 }
 
 .hero-stats span {
@@ -301,16 +385,14 @@ a {
   color: var(--muted);
 }
 
-.track-preview {
-  max-width: 380px;
-  padding: 20px 22px;
+.login-card {
+  max-width: 520px;
+  padding: 22px;
+  box-shadow: 0 6px 24px rgba(60, 40, 20, 0.06);
 }
 
-.track-preview-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
+.login-card .btn-block {
+  margin-top: 4px;
 }
 
 .tabs {
@@ -339,18 +421,8 @@ a {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
-.login-card h2 {
-  font-size: 22px;
-  margin-bottom: 4px;
-}
-
-.login-card .sub {
-  color: var(--muted);
-  margin-bottom: 22px;
-}
-
 .hint {
-  margin-top: 18px;
+  margin-top: 14px;
   font-size: 13px;
   color: var(--muted);
   text-align: center;
@@ -762,7 +834,8 @@ tr:last-child td {
     gap: 12px;
   }
 
-  .nav-name {
+  .nav-user,
+  .nav-cta {
     display: none;
   }
 
@@ -776,8 +849,31 @@ tr:last-child td {
 }
 
 @media (max-width: 520px) {
-  .hero-stats {
-    gap: 20px;
+  .navbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 10px 10px 18px;
+    border-radius: 24px;
+    row-gap: 6px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .navbar .btn-sm {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .hero h1 {
+    font-size: 36px;
+  }
+
+  .hero-stats div {
+    padding: 0 14px;
   }
 
   .field-row,

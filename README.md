@@ -159,19 +159,19 @@ Output of `npm run build` (Vite 6):
 
 | Build | Main JS bundle (`index-*.js`) | gzip |
 |---|---|---|
-| Before lazy loading (panels imported normally) | 190.66 kB | 60.27 kB |
-| After `React.lazy` + `Suspense` | 182.94 kB | 59.05 kB |
+| Before lazy loading (panels imported normally) | 195.99 kB | 62.12 kB |
+| After `React.lazy` + `Suspense` | 188.27 kB | 60.86 kB |
 
 ```
 dist/index.html                       0.66 kB │ gzip:  0.37 kB
-dist/assets/index-Cz21wp9z.css        9.25 kB │ gzip:  2.55 kB
-dist/assets/AgentPanel-CoXJRQnr.js    4.00 kB │ gzip:  1.45 kB
-dist/assets/AdminPanel-C1_uoL2S.js    5.12 kB │ gzip:  1.87 kB
-dist/assets/index-D933Wmot.js       182.94 kB │ gzip: 59.05 kB
+dist/assets/index-DFXtbuFs.css       10.37 kB │ gzip:  2.79 kB
+dist/assets/AgentPanel-DFCevp9t.js    4.00 kB │ gzip:  1.45 kB
+dist/assets/AdminPanel-DLC6k4sE.js    5.12 kB │ gzip:  1.87 kB
+dist/assets/index-Cx4L97gv.js       188.27 kB │ gzip: 60.86 kB
 ```
 
 The main bundle shrinks by 7.7 kB (about 4%), and customers no longer download any staff-only code: `AgentPanel-*.js`
-is fetched only when `/agent` is opened. Most of the remaining 183 kB is React, ReactDOM and React Router, so the
+is fetched only when `/agent` is opened. Most of the remaining 188 kB is React, ReactDOM and React Router, so the
 saving grows as the staff pages grow. In DevTools → Network (Slow 3G) the `AgentPanel-*.js` request appears only
 when `/agent` is opened, and the "Loading agent tools..." fallback is shown while it downloads.
 
