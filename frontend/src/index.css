@@ -40,7 +40,8 @@ a {
 }
 
 .page {
-  padding: 36px 0 64px;
+  padding-top: 36px;
+  padding-bottom: 64px;
 }
 
 /* ---------- Navbar ---------- */
@@ -262,7 +263,8 @@ a {
   gap: 56px;
   align-items: center;
   min-height: calc(100vh - 64px);
-  padding: 40px 0;
+  padding-top: 40px;
+  padding-bottom: 40px;
 }
 
 .hero h1 {
@@ -397,7 +399,6 @@ a {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  text-transform: capitalize;
   white-space: nowrap;
 }
 

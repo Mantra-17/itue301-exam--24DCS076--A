@@ -90,7 +90,7 @@ function BookParcelPage() {
               <option value="">Select a hub</option>
               {hubs.map((hub) => (
                 <option key={hub._id} value={hub._id} disabled={!hub.isOperational}>
-                  {hub.name}, {hub.city} {hub.isOperational ? '' : '(closed)'}
+                  {`${hub.name}, ${hub.city}${hub.isOperational ? '' : ' (closed)'}`}
                 </option>
               ))}
             </select>
