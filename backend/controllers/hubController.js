@@ -36,4 +36,16 @@ async function toggleHub(req, res) {
   res.status(200).json({ success: true, hub });
 }
 
-module.exports = { getHubs, toggleHub };
+// POST /api/v1/hubs  (admin only) - add a new hub
+async function createHub(req, res) {
+  const { name, city, pincode, isOperational } = req.body || {};
+
+  // Schema validation (required fields, 6-digit pincode) runs inside create()
+  const hub = await Hub.create({ name, city, pincode, isOperational });
+
+  cache.del(HUBS_KEY);
+
+  res.status(201).json({ success: true, hub });
+}
+
+module.exports = { getHubs, toggleHub, createHub };

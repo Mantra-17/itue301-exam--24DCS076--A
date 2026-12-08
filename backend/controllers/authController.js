@@ -17,7 +17,7 @@ function publicProfile(customer) {
 async function register(req, res) {
   const { name, email, password, phone } = req.body || {};
 
-  if (!password || password.length < 6) {
+  if (typeof password !== 'string' || password.length < 6) {
     return res.status(400).json({ success: false, message: 'Password must be at least 6 characters' });
   }
 
@@ -33,7 +33,7 @@ async function register(req, res) {
 async function login(req, res) {
   const { email, password } = req.body || {};
 
-  if (!email || !password) {
+  if (typeof email !== 'string' || typeof password !== 'string') {
     return res.status(400).json({ success: false, message: 'Email and password are required' });
   }
 
