@@ -17,7 +17,9 @@ const app = express();
 
 // Order matters: logger -> body parser -> routers -> 404 -> error handler
 app.use(requestLogger);
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', exposedHeaders: ['X-Cache'] }));
+// CLIENT_URL can hold several origins separated by commas (dev server and vite preview)
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173').split(',');
+app.use(cors({ origin: allowedOrigins, exposedHeaders: ['X-Cache'] }));
 app.use(express.json());
 
 app.get('/api/v1/health', (req, res) => {

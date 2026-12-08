@@ -65,7 +65,8 @@ npm run seed                # 4 hubs (Surat is non-operational) + agent account
 npm start                   # same as: node server.js  ->  http://localhost:4000
 ```
 
-`.env` variables: `PORT`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (frontend origin for CORS).
+`.env` variables: `PORT`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL` (allowed frontend origins for CORS, comma separated:
+the Vite dev server on 5173 and `vite preview` on 4173).
 
 ### 3. Frontend
 
@@ -74,6 +75,8 @@ cd frontend
 cp .env.example .env        # VITE_API_URL=http://localhost:4000/api/v1
 npm install
 npm run dev                 # http://localhost:5173
+# production build (used for the bundle-size evidence)
+npm run build && npm run preview   # http://localhost:4173
 ```
 
 ### Test accounts
