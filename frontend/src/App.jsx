@@ -1,10 +1,23 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import NavBar from './components/NavBar';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
-import AgentPanel from './pages/AgentPanel';
+
+// Only agents need this page, so it is downloaded as a separate chunk when /agent is opened
+const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+
+function AgentFallback() {
+  return (
+    <div className="container page">
+      <div className="loading">
+        <span className="spinner" /> Loading agent tools...
+      </div>
+    </div>
+  );
+}
 
 function App() {
   return (
@@ -33,7 +46,9 @@ function App() {
             path="/agent"
             element={
               <ProtectedRoute role="agent">
-                <AgentPanel />
+                <Suspense fallback={<AgentFallback />}>
+                  <AgentPanel />
+                </Suspense>
               </ProtectedRoute>
             }
           />

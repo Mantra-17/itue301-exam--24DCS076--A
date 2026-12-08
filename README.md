@@ -125,7 +125,24 @@ not return hypermedia links (HATEOAS), so it is not Level 3.
 
 `AgentPanel` is loaded with `React.lazy(() => import('./pages/AgentPanel'))` inside `<Suspense fallback="Loading agent tools...">`.
 
-BUNDLE_TABLE
+Output of `npm run build` (Vite 6):
+
+| Build | Main JS bundle (`index-*.js`) | gzip | AgentPanel chunk |
+|---|---|---|---|
+| Before lazy loading (AgentPanel imported normally) | 185.02 kB | 59.15 kB | – (inside main bundle) |
+| After `React.lazy` + `Suspense` | 182.58 kB | 58.98 kB | `AgentPanel-*.js` 4.00 kB (1.45 kB gzip) |
+
+```
+dist/index.html                       0.66 kB │ gzip:  0.37 kB
+dist/assets/index-DvRHpFIG.css        8.72 kB │ gzip:  2.44 kB
+dist/assets/AgentPanel-LIccvH6q.js    4.00 kB │ gzip:  1.45 kB
+dist/assets/index-CyRsPrsM.js       182.58 kB │ gzip: 58.98 kB
+```
+
+The main bundle shrinks by about 2.4 kB, and customers (who never open `/agent`) no longer download the agent code.
+Most of the 182 kB is React, ReactDOM and React Router, so the saving is small here, but it grows with every
+feature added to the agent panel. In DevTools → Network (Slow 3G) the `AgentPanel-*.js` request appears only when
+`/agent` is opened, and the "Loading agent tools..." fallback is shown while it downloads.
 
 ---
 
