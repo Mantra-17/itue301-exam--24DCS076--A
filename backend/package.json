@@ -1,0 +1,22 @@
+{
+  "name": "swiftparcel-backend",
+  "version": "1.0.0",
+  "description": "Express + MongoDB API for SwiftParcel courier booking and tracking",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node seed.js"
+  },
+  "author": "24DCS076",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.12",
+    "node-cache": "^5.1.2"
+  }
+}
