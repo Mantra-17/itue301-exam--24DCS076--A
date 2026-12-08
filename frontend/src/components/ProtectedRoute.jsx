@@ -1,8 +1,10 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { homeFor } from '../api';
 
-// No token -> back to login. Role not in the allowed list -> back to My Parcels.
-// Usage: <ProtectedRoute> for any logged-in user, <ProtectedRoute roles={['agent', 'admin']}> to limit by role.
+// No token -> back to login.
+// Role not in the allowed list -> back to that role's own home (a customer goes to /my-parcels).
+// Usage: <ProtectedRoute roles={['agent', 'admin']}> ... </ProtectedRoute>
 function ProtectedRoute({ children, roles }) {
   const { token, role } = useAuth();
 
@@ -10,7 +12,7 @@ function ProtectedRoute({ children, roles }) {
     return <Navigate to="/" replace />;
   }
   if (roles && !roles.includes(role)) {
-    return <Navigate to="/my-parcels" replace />;
+    return <Navigate to={homeFor(role)} replace />;
   }
 
   return children;

@@ -6,14 +6,15 @@ import LoginPage from './pages/LoginPage';
 import BookParcelPage from './pages/BookParcelPage';
 import MyParcelsPage from './pages/MyParcelsPage';
 
-// Only agents need this page, so it is downloaded as a separate chunk when /agent is opened
+// Staff-only pages are downloaded as separate chunks, only when their route is opened
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
-function AgentFallback() {
+function PageFallback({ text }) {
   return (
     <div className="container page">
       <div className="loading">
-        <span className="spinner" /> Loading agent tools...
+        <span className="spinner" /> {text}
       </div>
     </div>
   );
@@ -29,7 +30,7 @@ function App() {
           <Route
             path="/book"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute roles={['customer']}>
                 <BookParcelPage />
               </ProtectedRoute>
             }
@@ -37,17 +38,28 @@ function App() {
           <Route
             path="/my-parcels"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute roles={['customer']}>
                 <MyParcelsPage />
               </ProtectedRoute>
             }
           />
+          {/* admin is above agent in the role hierarchy, so admin can open the agent panel too */}
           <Route
             path="/agent"
             element={
               <ProtectedRoute roles={['agent', 'admin']}>
-                <Suspense fallback={<AgentFallback />}>
+                <Suspense fallback={<PageFallback text="Loading agent tools..." />}>
                   <AgentPanel />
+                </Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <Suspense fallback={<PageFallback text="Loading admin tools..." />}>
+                  <AdminPanel />
                 </Suspense>
               </ProtectedRoute>
             }

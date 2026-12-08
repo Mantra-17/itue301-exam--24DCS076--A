@@ -1,12 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { API_URL } from '../api';
-
-// Agents go to their panel, customers go to their parcels
-function homeFor(role) {
-  return role === 'agent' || role === 'admin' ? '/agent' : '/my-parcels';
-}
+import { API_URL, homeFor } from '../api';
 
 function LoginPage() {
   const { token, role, login } = useAuth();

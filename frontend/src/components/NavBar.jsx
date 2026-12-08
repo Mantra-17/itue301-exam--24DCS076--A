@@ -25,6 +25,7 @@ function NavBar() {
                 <NavLink to="/my-parcels">My Parcels</NavLink>
               </>
             )}
+            {role === 'admin' && <NavLink to="/admin">Admin Panel</NavLink>}
             {(role === 'agent' || role === 'admin') && <NavLink to="/agent">Agent Panel</NavLink>}
           </nav>
         )}
