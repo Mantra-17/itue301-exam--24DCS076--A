@@ -25,17 +25,17 @@ status and open/close hubs, and serves frequently read data (the hub list) from 
 │   ├── config/                    # db.js (mongoose connect), cache.js (node-cache)
 │   ├── models/                    # Customer, Hub, Parcel schemas
 │   ├── middleware/                # requestLogger, authGuard, authorize, validateParcel, notFound, errorHandler
-│   ├── controllers/               # auth, hub, parcel logic
-│   ├── routes/                    # /auth, /hubs, /parcels routers
+│   ├── controllers/               # auth, hub, parcel, admin logic
+│   ├── routes/                    # /auth, /hubs, /parcels, /admin routers
 │   ├── events/parcelEvents.js     # custom EventEmitter (single shared instance)
 │   └── listeners/notificationListener.js
 └── frontend
     └── src
-        ├── App.jsx                # routes (AgentPanel lazy loaded)
+        ├── App.jsx                # routes (AgentPanel and AdminPanel lazy loaded)
         ├── api.js                 # API base URL + charge estimate
         ├── context/AuthContext.jsx
         ├── components/            # NavBar, ParcelCard, ProtectedRoute
-        └── pages/                 # LoginPage, BookParcelPage, MyParcelsPage, AgentPanel
+        └── pages/                 # LoginPage, BookParcelPage, MyParcelsPage, AgentPanel, AdminPanel
 ```
 
 ---
@@ -88,7 +88,7 @@ npm run build && npm run preview   # http://localhost:4173
 | Customer | register from the "Create account" tab | – |
 
 The register endpoint always creates a `customer`. Agent and admin accounts are only created directly in MongoDB
-(seed script). `admin` has the same access as `agent` (agent routes use `authorize('agent', 'admin')`).
+(seed script). See **Role-based access control** below for what each role can do.
 The seed script upserts by name/email, so running it again never changes hub `_id`s that parcels refer to.
 
 ---
@@ -100,12 +100,35 @@ The seed script upserts by name/email, so running it again never changes hub `_i
 | POST | /auth/register | Public | Register a customer (bcrypt hash, role always customer) |
 | POST | /auth/login | Public | Verify password, return JWT `{ id, role }` valid for 1h |
 | GET | /hubs | Public | List hubs (cached 60s, `X-Cache: HIT/MISS`) |
-| PATCH | /hubs/:id | Agent | Toggle `isOperational`, clears hub cache |
+| PATCH | /hubs/:id | Agent, Admin | Toggle `isOperational`, clears hub cache |
 | POST | /parcels | Customer | Book a parcel (server calculates charge + trackingId) |
 | GET | /parcels/my | Customer | Logged-in customer's parcels, newest first |
 | PATCH | /parcels/:id/cancel | Owner only | Cancel own parcel (only while `booked`) |
-| PATCH | /parcels/:id/status | Agent | Move parcel to the next status |
-| GET | /parcels | Agent | Recent parcels for the agent panel (extra) |
+| PATCH | /parcels/:id/status | Agent, Admin | Move parcel to the next status |
+| GET | /parcels | Agent, Admin | Recent parcels for the agent panel (extra) |
+| POST | /hubs | Admin | Create a hub, clears hub cache (extra) |
+| GET | /admin/stats | Admin | Parcels by status, revenue, users by role, hub counts (extra) |
+| GET | /admin/users | Admin | List all users, never includes password (extra) |
+| PATCH | /admin/users/:id/role | Admin | Change a user's role, not allowed on yourself (extra) |
+
+### Role-based access control
+
+Roles are hierarchical: **customer < agent < admin**. A higher staff role gets every permission of the role below it
+plus its own; customer actions are tied to the customer's own account, so staff cannot book parcels.
+
+| Permission | Customer | Agent | Admin |
+|---|:-:|:-:|:-:|
+| Register, log in, view hubs | ✓ | ✓ | ✓ |
+| Book parcels, view own parcels, cancel own booked parcel | ✓ | – | – |
+| View all parcels, move parcel to next status | – | ✓ | ✓ |
+| Open / close a hub | – | ✓ | ✓ |
+| Create a hub | – | – | ✓ |
+| View system stats | – | – | ✓ |
+| View users and change any user's role (except own) | – | – | ✓ |
+
+Enforced twice: on the server with `authGuard` + `authorize(...roles)` on every route (the real security), and in
+React with `<ProtectedRoute roles={[...]}>`, which sends a user to their own home page (`/my-parcels`, `/agent`, `/admin`)
+if they open a page their role cannot use.
 
 Middleware order in `server.js`: `requestLogger → cors → express.json() → routers → notFound (404) → errorHandler`.
 
@@ -129,26 +152,28 @@ not return hypermedia links (HATEOAS), so it is not Level 3.
 
 ## Task 2 – Lazy loading: bundle size
 
-`AgentPanel` is loaded with `React.lazy(() => import('./pages/AgentPanel'))` inside `<Suspense fallback="Loading agent tools...">`.
+`AgentPanel` is loaded with `React.lazy(() => import('./pages/AgentPanel'))` inside
+`<Suspense fallback="Loading agent tools...">` (the admin-only `AdminPanel` is split the same way).
 
 Output of `npm run build` (Vite 6):
 
-| Build | Main JS bundle (`index-*.js`) | gzip | AgentPanel chunk |
-|---|---|---|---|
-| Before lazy loading (AgentPanel imported normally) | 185.02 kB | 59.15 kB | – (inside main bundle) |
-| After `React.lazy` + `Suspense` | 182.58 kB | 58.98 kB | `AgentPanel-*.js` 4.00 kB (1.45 kB gzip) |
+| Build | Main JS bundle (`index-*.js`) | gzip |
+|---|---|---|
+| Before lazy loading (panels imported normally) | 190.66 kB | 60.27 kB |
+| After `React.lazy` + `Suspense` | 182.94 kB | 59.05 kB |
 
 ```
 dist/index.html                       0.66 kB │ gzip:  0.37 kB
-dist/assets/index-DvRHpFIG.css        8.72 kB │ gzip:  2.44 kB
-dist/assets/AgentPanel-LIccvH6q.js    4.00 kB │ gzip:  1.45 kB
-dist/assets/index-CyRsPrsM.js       182.58 kB │ gzip: 58.98 kB
+dist/assets/index-Cz21wp9z.css        9.25 kB │ gzip:  2.55 kB
+dist/assets/AgentPanel-CoXJRQnr.js    4.00 kB │ gzip:  1.45 kB
+dist/assets/AdminPanel-C1_uoL2S.js    5.12 kB │ gzip:  1.87 kB
+dist/assets/index-D933Wmot.js       182.94 kB │ gzip: 59.05 kB
 ```
 
-The main bundle shrinks by about 2.4 kB, and customers (who never open `/agent`) no longer download the agent code.
-Most of the 182 kB is React, ReactDOM and React Router, so the saving is small here, but it grows with every
-feature added to the agent panel. In DevTools → Network (Slow 3G) the `AgentPanel-*.js` request appears only when
-`/agent` is opened, and the "Loading agent tools..." fallback is shown while it downloads.
+The main bundle shrinks by 7.7 kB (about 4%), and customers no longer download any staff-only code: `AgentPanel-*.js`
+is fetched only when `/agent` is opened. Most of the remaining 183 kB is React, ReactDOM and React Router, so the
+saving grows as the staff pages grow. In DevTools → Network (Slow 3G) the `AgentPanel-*.js` request appears only
+when `/agent` is opened, and the "Loading agent tools..." fallback is shown while it downloads.
 
 ---
 
